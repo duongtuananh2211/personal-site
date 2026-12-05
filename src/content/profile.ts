@@ -17,6 +17,14 @@ export type Project = {
   link?: { href: string; label: string };
 };
 
+/** Kênh liên kết. */
+export type Social = {
+  kind: "youtube" | "facebook" | "hoantien";
+  label: string;
+  sub: string;
+  url: string;
+};
+
 export type JourneyItem = {
   period: string;
   title: string;
@@ -32,6 +40,8 @@ export const profile = {
   title: "Web Developer",
   summary:
     "Fullstack developer 6 năm làm web (từ 2020), quen với Google Cloud và Microsoft Azure, từng dựng giải pháp thương mại điện tử và hệ thống mở rộng được. Giờ tham gia quy trình sản xuất sản phẩm công nghệ, áp dụng AI để thay thế hoàn toàn công việc của Developer trước đây.",
+  /** Công việc hiện tại, hiện trên một thẻ ở màn chào. "\n" là chỗ xuống dòng. */
+  headline: "AI Augmented Developer,\nInternship PO",
   roles: [
     "Web Developer",
     "Fullstack Developer",
@@ -41,8 +51,8 @@ export const profile = {
   statement:
     "Làm web từ 2020, đến nay đã 6 năm, quen với Google Cloud và Microsoft Azure. Mình từng dựng thương mại điện tử và hệ thống mở rộng được. Giờ mình tham gia quy trình sản xuất sản phẩm công nghệ, áp dụng AI để thay thế hoàn toàn công việc của Developer trước đây.",
   stats: [
-    { value: 6, suffix: "", label: "năm làm web" },
-    { value: 3, suffix: "", label: "công ty đã đồng hành" },
+    { value: 6, suffix: "", label: "năm làm web", note: "từ 2020 đến nay" },
+    { value: 3, suffix: "", label: "công ty đã đồng hành", note: "Agilead, Demetio, Capi" },
   ],
   skills: {
     solid: ["Next.js", "NestJS", "Microsoft Azure", "Google Cloud", "Firebase", "Shopify"],
@@ -144,7 +154,7 @@ export const profile = {
     { kind: "facebook", label: "Facebook", sub: "cá nhân", url: "https://www.facebook.com/anhduong22.11.01/" },
     { kind: "facebook", label: "Fanpage", sub: "@devthoiai", url: "https://www.facebook.com/devthoiai/" },
     { kind: "hoantien", label: "Hoàn Tiền", sub: "hoàn 1–5% đơn hàng", url: "https://hoantien.duongtuananh.com" },
-  ],
+  ] satisfies Social[],
   nav: [
     { href: "#ve-minh", label: "Giới thiệu" },
     { href: "#du-an", label: "Dự án" },

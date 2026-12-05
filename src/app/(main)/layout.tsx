@@ -3,7 +3,7 @@ import { Be_Vietnam_Pro, Bricolage_Grotesque, Kolker_Brush } from "next/font/goo
 import Script from "next/script";
 import { profile } from "@/content/profile";
 import { siteUrl } from "@/lib/site";
-import "./globals.css";
+import "../globals.css";
 
 // Umami Cloud (đã chốt ở docs/project-context.md mục 6). Chỉ tải khi đã đặt NEXT_PUBLIC_UMAMI_WEBSITE_ID.
 const umamiId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
