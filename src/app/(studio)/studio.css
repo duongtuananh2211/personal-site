@@ -58,33 +58,7 @@ html:has(.st-app) body {
   grid-template-areas: "chat preview";
   padding-top: env(safe-area-inset-top, 0px);
 }
-.st-app.st-chat-off {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "preview";
-}
 
-.st-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--st-line);
-  border-radius: 9px;
-  background: var(--st-raise);
-  color: var(--st-ink);
-  font: 500 13px var(--st-ui);
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background 0.2s,
-    border-color 0.2s;
-}
-.st-btn:hover {
-  background: #242424;
-  border-color: rgba(255, 255, 255, 0.22);
-}
 
 /* Cột chat */
 .st-chat {
@@ -94,9 +68,6 @@ html:has(.st-app) body {
   min-height: 0;
   border-right: 1px solid var(--st-line);
   background: var(--st-panel);
-}
-.st-chat[hidden] {
-  display: none;
 }
 .st-feed {
   flex: 1;
@@ -464,6 +435,64 @@ html:has(.st-app) body {
   height: 100%;
   border: 0;
 }
+/* Nút toàn màn hình, nổi ở góc trên bên phải khung preview */
+.st-full-btn {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(14, 14, 14, 0.72);
+  color: var(--st-ink);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s var(--st-ease);
+}
+.st-full-btn:hover {
+  background: rgba(40, 40, 40, 0.85);
+  transform: scale(1.06);
+}
+.st-full-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.st-stage.mobile .st-full-btn {
+  top: 26px;
+  right: 26px;
+}
+/* Toàn màn hình: chỉ còn preview, ẩn khung chat và thanh địa chỉ */
+.st-app.st-full {
+  background: var(--st-bg);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "preview";
+}
+.st-full .st-chat,
+.st-full .st-bar,
+.st-full .st-flash {
+  display: none;
+}
+.st-full .st-stage {
+  padding: 0;
+}
+.st-full .st-stage .st-frame {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+}
+.st-full .st-full-btn {
+  top: max(12px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+}
+
 /* Vệt sáng chạy ngang mỗi lần preview cập nhật */
 .st-flash {
   position: absolute;
@@ -751,11 +780,38 @@ html:has(.st-app) body {
 @media (max-width: 860px) {
   .st-app {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 44dvh);
+    /* Preview cố định ở trên theo tỷ lệ 16:9, phần còn lại là khung chat */
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas: "preview" "chat";
   }
-  .st-app.st-chat-off {
+  .st-stage {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+  /* Trang hồ sơ dựng ở khổ máy tính 1280 × 720 rồi thu nhỏ vừa khung (--s do studio.tsx tính) */
+  .st-stage .st-frame iframe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    transform: scale(var(--s, 0.29));
+    transform-origin: 0 0;
+  }
+  /* Toàn màn hình trên điện thoại: bỏ khung 16:9, trang hồ sơ hiện đúng khổ điện thoại */
+  .st-app.st-full {
     grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "preview";
+  }
+  .st-full .st-stage {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .st-full .st-stage .st-frame iframe {
+    position: static;
+    width: 100%;
+    height: 100%;
+    transform: none;
   }
   .st-app.st-intro {
     grid-template-rows: minmax(0, 1fr);
@@ -784,14 +840,6 @@ html:has(.st-app) body {
   /* Ô nhập cỡ 16px để iOS không tự phóng to trang khi chạm vào. */
   .st-composer textarea {
     font-size: 16px;
-  }
-}
-@media (max-width: 480px) {
-  .st-btn {
-    padding: 0 9px;
-  }
-  .st-open span {
-    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

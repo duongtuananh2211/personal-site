@@ -41,7 +41,7 @@ export const profile = {
   summary:
     "Fullstack developer 6 năm làm web (từ 2020), quen với Google Cloud và Microsoft Azure, từng dựng giải pháp thương mại điện tử và hệ thống mở rộng được. Giờ tham gia quy trình sản xuất sản phẩm công nghệ, áp dụng AI để thay thế hoàn toàn công việc của Developer trước đây.",
   /** Công việc hiện tại, hiện trên một thẻ ở màn chào. "\n" là chỗ xuống dòng. */
-  headline: "AI Augmented Developer,\nInternship PO",
+  headline: "AI Augmented Developer,\nJunior PO",
   roles: [
     "Web Developer",
     "Fullstack Developer",

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { track } from "@/lib/analytics";
@@ -70,7 +69,6 @@ export function Studio() {
   const [stage, setStage] = useState(0);
   const [phase, setPhase] = useState<Phase>("idle");
   const [draft, setDraft] = useState("");
-  const [chatOpen, setChatOpen] = useState(true);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [frameReady, setFrameReady] = useState(false);
   const [boot, setBoot] = useState<"loading" | "leaving" | "done">("loading");
@@ -79,6 +77,10 @@ export function Studio() {
   const [entered, setEntered] = useState(false);
 
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const appRef = useRef<HTMLDivElement>(null);
+  /** Xem preview toàn màn hình: ẩn khung chat và thanh địa chỉ. */
+  const [full, setFull] = useState(false);
   const feedRef = useRef<HTMLDivElement>(null);
   const runRef = useRef(0);
   const idRef = useRef(1000);
@@ -250,6 +252,45 @@ export function Studio() {
     return () => window.removeEventListener("message", onMessage);
   }, [post]);
 
+  /** Bật/tắt toàn màn hình. Trình duyệt hỗ trợ thì phóng luôn cả cửa sổ, không thì chỉ phủ kín trang (iPhone). */
+  const toggleFull = useCallback((on: boolean) => {
+    setFull(on);
+    if (on) {
+      track("studio-fullscreen");
+      void appRef.current?.requestFullscreen?.()?.catch(() => {});
+    } else if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => {});
+    }
+  }, []);
+
+  // Thoát toàn màn hình bằng Esc, hoặc khi trình duyệt tự thoát chế độ toàn màn hình.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") toggleFull(false);
+    };
+    const onChange = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onChange);
+    };
+  }, [full, toggleFull]);
+
+  // Màn hẹp: preview dựng ở khổ 1280 × 720 rồi thu nhỏ vừa khung 16:9 (xem studio.css).
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const fit = () => box.style.setProperty("--s", String(box.clientWidth / 1280));
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    fit();
+    return () => ro.disconnect();
+  }, []);
+
   // Luôn giữ dòng mới nhất của phiên chat trong tầm nhìn.
   useEffect(() => {
     const el = feedRef.current;
@@ -279,7 +320,7 @@ export function Studio() {
   const host = new URL(siteUrl).host;
 
   return (
-    <div className={`st-app${chatOpen || isIntro ? "" : " st-chat-off"}${isIntro ? " st-intro" : ""}${entered ? " st-reveal" : ""}`}>
+    <div ref={appRef} className={`st-app${isIntro ? " st-intro" : ""}${full ? " st-full" : ""}${entered ? " st-reveal" : ""}`}>
       {boot !== "done" && (
         <div className="st-splash" data-state={boot} role="status" aria-label={`Loading ${profile.handle}'s Agent`}>
           <div className="st-splash-in">
@@ -308,7 +349,7 @@ export function Studio() {
       <p className="st-sr">{profile.summary}</p>
 
 
-      <section className="st-chat" id="st-chat" aria-label="Phiên làm việc với agent" hidden={!chatOpen}>
+      <section className="st-chat" id="st-chat" aria-label="Phiên làm việc với agent">
         {isIntro && (
           <div className="st-hello">
             <span className="st-hello-mark" aria-hidden="true" />
@@ -455,9 +496,6 @@ export function Studio() {
 
       <section className="st-preview" aria-label="Preview trang hồ sơ">
         <div className="st-bar">
-          <button type="button" className="st-btn" aria-expanded={chatOpen} aria-controls="st-chat" onClick={() => setChatOpen((v) => !v)}>
-            {chatOpen ? "Ẩn chat" : "Hiện chat"}
-          </button>
           <span className="st-url">
             <i aria-hidden="true" />
             {host}
@@ -470,13 +508,10 @@ export function Studio() {
               Điện thoại
             </button>
           </div>
-          <Link className="st-btn st-open" href="/profile">
-            Mở trang đầy đủ <span aria-hidden="true">↗</span>
-          </Link>
         </div>
         <div className={`st-stage ${device}`}>
           <span className="st-flash" key={stage} data-on={stage > 0 && running ? "" : undefined} aria-hidden="true" />
-          <div className="st-frame">
+          <div className="st-frame" ref={boxRef}>
             <iframe ref={frameRef} src="/profile" title={`Trang hồ sơ của ${profile.name}`} />
             {(stage === 0 || !frameReady) && (
               <div className="st-empty">
@@ -486,6 +521,18 @@ export function Studio() {
               </div>
             )}
           </div>
+          <button
+            type="button"
+            className="st-full-btn"
+            aria-pressed={full}
+            aria-label={full ? "Thoát toàn màn hình" : "Xem preview toàn màn hình"}
+            title={full ? "Thoát toàn màn hình (Esc)" : "Toàn màn hình"}
+            onClick={() => toggleFull(!full)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={full ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"} />
+            </svg>
+          </button>
         </div>
         <noscript>
           <p className="st-noscript">
